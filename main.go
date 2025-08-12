@@ -2,7 +2,6 @@ package main
 
 import (
 	"log"
-
 	"example.com/vinyl/album"
 	"example.com/vinyl/apikey"
 	"example.com/vinyl/artist"
@@ -35,11 +34,15 @@ func main() {
 }
 
 func loadRoutes(router *gin.Engine) {
-	// db := database.GetDB()
+	adminsMap, err := user.GetAdminsAsMap()
+	if err != nil {
+		log.Fatal("Error getting admins"+err.Error())
+	}
+	if len(adminsMap) == 0 {
+		log.Fatal("You need to register a admin")
+	} 
 
-	authorized := router.Group("/admin", gin.BasicAuth(gin.Accounts{
-		"bernardo": "123bernardo",
-	}))
+	authorized := router.Group("/admin", gin.BasicAuth(adminsMap))
 
     authorized.GET(   "/albums", 	 album.HttpGetAlbums)
     authorized.POST(  "/albums", 	 album.HttpPostAlbum)

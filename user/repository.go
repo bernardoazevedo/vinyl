@@ -2,10 +2,14 @@ package user
 
 import (
 	"errors"
+	"iter"
+	"maps"
+	"slices"
 	"strings"
 	"time"
 
 	"example.com/vinyl/database"
+	"example.com/vinyl/role"
 )
 
 func GetUsers(params map[string]string) ([]User, error) {
@@ -115,11 +119,24 @@ func DeleteUser(id int64) (int64, error) {
 func EditUser(user User) (bool, error) {
 	db := database.GetDB()
 
+	rolesMap, err := role.GetRolesAsMap()
+	if err != nil {
+		return false, err
+	}
+
+	rolesIds 	:= iterToSlice(maps.Keys(rolesMap))
+	// rolesNames 	:= iterToSlice(maps.Values(rolesMap))
+	rolesString := strings.Join(rolesIds, ", ")
+	found 		:= slices.Contains(rolesIds, user.Role)
+	if !found {
+		return false, errors.New("the user role must be one of those: ["+rolesString+"]")
+	}
+
 	sql := `
 		UPDATE user  
 		SET name = ?, username = ?, email = ?, role = ?, updated_at = ?
 		WHERE id = ?`
-	_, err := db.Exec(sql, user.Name, user.Username, user.Email, user.Role, user.Updated_at, user.ID)
+	_, err = db.Exec(sql, user.Name, user.Username, user.Email, user.Role, user.Updated_at, user.ID)
 	if err != nil {
 		return false, err
 	}
@@ -127,14 +144,85 @@ func EditUser(user User) (bool, error) {
 	return true, nil
 }
 
-// func GetAdmins() ([]User, err) {
-// 	db := database.GetDB()
+func GetAdmins() ([]ApiUser, error) {
+	db := database.GetDB()
 
-// 	sql := `
-// 		SELECT 
-// 			u.username, ak.api_key
-// 		FROM user u
-// 		INNER JOIN api_keys ak ON ak.user = u.id
+	var apiUsers []ApiUser
 
-// 		`
-// }
+	sql := `
+		SELECT 
+			u.username, ak.api_key
+		FROM user u
+		INNER JOIN api_keys ak ON u.id = ak.user
+		`
+	rows, err := db.Query(sql)
+	if err != nil {
+		return apiUsers, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var apiUser ApiUser
+		if err := rows.Scan(&apiUser.Username, &apiUser.ApiKey); err != nil {
+			return apiUsers, err
+		}
+		apiUsers = append(apiUsers, apiUser)
+	}
+	if err := rows.Err(); err != nil {
+		return apiUsers, err
+	}
+
+	return apiUsers, nil
+}
+
+func GetAdminsAsMap() (map[string]string, error) {
+	adminsMap := make(map[string]string)
+
+	admins, err := GetAdmins()
+	if err != nil {
+		return adminsMap, err
+	}
+
+	for _, admin := range admins {
+		adminsMap[admin.Username] = admin.ApiKey
+	}
+
+	return adminsMap, nil
+}
+
+func GetUserById(id string) (User, error) {
+	db := database.GetDB()
+
+	var user User 
+
+	sql := `
+		SELECT 
+			id, name, username, email, role
+		FROM user
+		WHERE user.id = ?
+		`
+	rows, err := db.Query(sql, id)
+	if err != nil {
+		return user, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		if err := rows.Scan(&user.ID, &user.Name, &user.Username, &user.Email, &user.Role); err != nil {
+			return user, err
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return user, err
+	}
+
+	return user, nil
+}
+
+func iterToSlice(iter iter.Seq[string]) ([]string) {
+	slice := []string{}
+	for value := range iter {
+		slice = append(slice, value)
+	}
+	return slice
+}

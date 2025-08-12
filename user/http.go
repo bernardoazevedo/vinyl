@@ -59,9 +59,14 @@ func HttpDeleteUser(c *gin.Context) {
 }
 
 func HttpEditUser(c *gin.Context) {
-	var user User
-
-	err := c.BindJSON(&user)
+	id := c.Param("id")
+	user, err := GetUserById(id)
+	if err != nil {
+		c.IndentedJSON(http.StatusInternalServerError, gin.H{"message": "Error searching user: "+err.Error()})
+		return
+	}
+	
+	err = c.BindJSON(&user)
 	if err != nil {
 		c.IndentedJSON(http.StatusInternalServerError, gin.H{"message": "Error binding user: "+err.Error()})
 		return

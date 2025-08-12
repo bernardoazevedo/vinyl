@@ -8,7 +8,7 @@ import (
 
 type ApiKey struct {
 	ID 	 	   string 	 `json:"id"`
-	User   	   string 		 `json:"user"`
+	User   	   string 	 `json:"user"`
 	ApiKey 	   uuid.UUID `json:"apiKey"`
 	Created_at time.Time `json:"created_at"`
 	Updated_at time.Time `json:"updated_at"`
@@ -17,7 +17,7 @@ type ApiKey struct {
 
 type ApiKeyFormatted struct {
 	ID 	 	   string 	 `json:"id"`
-	User   	   string	 `json:"user"`
+	Username   string	 `json:"username"`
 	ApiKey 	   string	 `json:"apiKey"`
 	Created_at time.Time `json:"created_at"`
 	Updated_at time.Time `json:"updated_at"`

@@ -17,12 +17,12 @@ func GetApiKeys(params map[string]string) ([]ApiKeyFormatted, error) {
 		where += "ak.ID = ? "
 		arrayParams = append(arrayParams, params["id"])
 	}
-	if params["name"] != "" {
+	if params["username"] != "" {
 		if len(arrayParams) > 0 {
 			where += "AND "
 		}
-		where += "u.name LIKE ? "
-		arrayParams = append(arrayParams, "%"+params["name"]+"%")
+		where += "u.username LIKE ? "
+		arrayParams = append(arrayParams, "%"+params["username"]+"%")
 	}
 	if len(arrayParams) == 0 {
 		where = ""
@@ -30,7 +30,7 @@ func GetApiKeys(params map[string]string) ([]ApiKeyFormatted, error) {
 
 	sql := `
 		SELECT 
-			ak.id, u.name, ak.api_key, ak.created_at, ak.updated_at, ak.expires_at
+			ak.id, u.username, ak.api_key, ak.created_at, ak.updated_at, ak.expires_at
 		FROM api_keys ak
 		INNER JOIN user u ON u.id = ak.user 
 		`+where
@@ -42,7 +42,7 @@ func GetApiKeys(params map[string]string) ([]ApiKeyFormatted, error) {
 
 	for rows.Next() {
 		var apiKey ApiKeyFormatted
-		if err := rows.Scan(&apiKey.ID, &apiKey.User, &apiKey.ApiKey, &apiKey.Created_at, &apiKey.Updated_at, &apiKey.Expires_at); err != nil {
+		if err := rows.Scan(&apiKey.ID, &apiKey.Username, &apiKey.ApiKey, &apiKey.Created_at, &apiKey.Updated_at, &apiKey.Expires_at); err != nil {
 			return apiKeys, err
 		}
 		apiKeys = append(apiKeys, apiKey)

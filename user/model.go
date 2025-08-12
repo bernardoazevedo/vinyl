@@ -11,3 +11,8 @@ type User struct {
 	Created_at time.Time `json:"created_at"`
 	Updated_at time.Time `json:"updated_at"`
 }
+
+type ApiUser struct {
+	Username string `json:"username"`
+	ApiKey 	 string	`json:"apiKey"`
+}
