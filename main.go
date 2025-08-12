@@ -2,10 +2,13 @@ package main
 
 import (
 	"log"
+
 	"example.com/vinyl/album"
 	"example.com/vinyl/apikey"
 	"example.com/vinyl/artist"
 	"example.com/vinyl/database"
+	"example.com/vinyl/help"
+	"example.com/vinyl/role"
 	"example.com/vinyl/user"
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
@@ -44,6 +47,8 @@ func loadRoutes(router *gin.Engine) {
 
 	authorized := router.Group("/admin", gin.BasicAuth(adminsMap))
 
+    authorized.Any(   "/help", help.HttpHelp)
+
     authorized.GET(   "/albums", 	 album.HttpGetAlbums)
     authorized.POST(  "/albums", 	 album.HttpPostAlbum)
     authorized.DELETE("/albums/:id", album.HttpDeleteAlbum)
@@ -64,5 +69,8 @@ func loadRoutes(router *gin.Engine) {
     authorized.DELETE("/apiKeys/:id", 		  apikey.HttpDeleteApiKey)
 	authorized.PATCH( "/apiKeys/:id", 		  apikey.HttpEditApiKey)
 	authorized.GET(   "/apiKeys/new/:userId", apikey.HttpNewApiKey)
+
+	authorized.GET(   "/roles", 	  		  role.HttpGetRoles)
+
 }
 
