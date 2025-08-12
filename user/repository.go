@@ -20,35 +20,35 @@ func GetUsers(params map[string]string) ([]User, error) {
 
 	where := "WHERE "
 	if params["id"] != "" {
-		where += "ID = ? "
+		where += "u.ID = ? "
 		arrayParams = append(arrayParams, params["id"])
 	}
 	if params["name"] != "" {
 		if len(arrayParams) > 0 {
 			where += "AND "
 		}
-		where += "name LIKE ? "
+		where += "u.name LIKE ? "
 		arrayParams = append(arrayParams, "%"+params["name"]+"%")
 	}
 	if params["username"] != "" {
 		if len(arrayParams) > 0 {
 			where += "AND "
 		}
-		where += "username LIKE ? "
+		where += "u.username LIKE ? "
 		arrayParams = append(arrayParams, "%"+params["username"]+"%")
 	}
 	if params["role"] != "" {
 		if len(arrayParams) > 0 {
 			where += "AND "
 		}
-		where += "role = ? "
+		where += "r.name = ? "
 		arrayParams = append(arrayParams, "%"+params["role"]+"%")
 	}
 	if params["email"] != "" {
 		if len(arrayParams) > 0 {
 			where += "AND "
 		}
-		where += "email LIKE ? "
+		where += "u.email LIKE ? "
 		arrayParams = append(arrayParams, "%"+params["email"]+"%")
 	}
 	if len(arrayParams) == 0 {
@@ -57,8 +57,9 @@ func GetUsers(params map[string]string) ([]User, error) {
 
 	sql := `
 		SELECT 
-			id, name, username, email, role, created_at, updated_at
-		FROM user
+			u.id, u.name, u.username, u.email, r.name, u.created_at, u.updated_at
+		FROM user u
+		INNER JOIN role r ON r.id = u.role 
 		`+where
 	rows, err := db.Query(sql, arrayParams...)
 	if err != nil {
@@ -154,6 +155,7 @@ func GetAdmins() ([]ApiUser, error) {
 			u.username, ak.api_key
 		FROM user u
 		INNER JOIN api_keys ak ON u.id = ak.user
+		WHERE u.role = 1
 		`
 	rows, err := db.Query(sql)
 	if err != nil {
