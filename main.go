@@ -8,6 +8,7 @@ import (
 	"example.com/vinyl/artist"
 	"example.com/vinyl/database"
 	"example.com/vinyl/help"
+	"example.com/vinyl/middlewares"
 	"example.com/vinyl/role"
 	"example.com/vinyl/user"
 	"github.com/gin-gonic/gin"
@@ -37,15 +38,10 @@ func main() {
 }
 
 func loadRoutes(router *gin.Engine) {
-	adminsMap, err := user.GetAdminsAsMap()
-	if err != nil {
-		log.Fatal("Error getting admins"+err.Error())
-	}
-	if len(adminsMap) == 0 {
-		log.Fatal("You need to register a admin")
-	} 
 
-	authorized := router.Group("/admin", gin.BasicAuth(adminsMap))
+	router.POST("/login", user.HttpLogin)
+
+	authorized := router.Group("/admin", middlewares.JwtAuthMiddleware())
 
     authorized.Any(   "/help", help.HttpHelp)
 
@@ -62,7 +58,7 @@ func loadRoutes(router *gin.Engine) {
 	authorized.GET(   "/users", 	user.HttpGetUsers)
     authorized.POST(  "/users", 	user.HttpPostUser)
     authorized.DELETE("/users/:id", user.HttpDeleteUser)
-	authorized.PATCH( "/users/:id", user.HttpEditUser)
+	authorized.PATCH( "/users", 	user.HttpEditUser)
 
 	authorized.GET(   "/apiKeys", 	  		  apikey.HttpGetApiKeys)
     authorized.POST(  "/apiKeys", 	  		  apikey.HttpPostApiKey)
@@ -70,7 +66,6 @@ func loadRoutes(router *gin.Engine) {
 	authorized.PATCH( "/apiKeys/:id", 		  apikey.HttpEditApiKey)
 	authorized.GET(   "/apiKeys/new/:userId", apikey.HttpNewApiKey)
 
-	authorized.GET(   "/roles", 	  		  role.HttpGetRoles)
+	authorized.GET(   "/roles", role.HttpGetRoles)
 
 }
-

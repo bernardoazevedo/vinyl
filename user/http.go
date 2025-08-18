@@ -3,6 +3,8 @@ package user
 import (
 	"net/http"
 	"strconv"
+
+	"example.com/vinyl/middlewares"
 	"github.com/gin-gonic/gin"
 )
 
@@ -59,14 +61,9 @@ func HttpDeleteUser(c *gin.Context) {
 }
 
 func HttpEditUser(c *gin.Context) {
-	id := c.Param("id")
-	user, err := GetUserById(id)
-	if err != nil {
-		c.IndentedJSON(http.StatusInternalServerError, gin.H{"message": "Error searching user: "+err.Error()})
-		return
-	}
-	
-	err = c.BindJSON(&user)
+	var user User
+
+	err := c.BindJSON(&user)
 	if err != nil {
 		c.IndentedJSON(http.StatusInternalServerError, gin.H{"message": "Error binding user: "+err.Error()})
 		return
@@ -79,4 +76,32 @@ func HttpEditUser(c *gin.Context) {
 	}
 
     c.IndentedJSON(http.StatusOK, gin.H{"message": result})
+}
+
+func HttpLogin(c *gin.Context) {
+	var authUser User
+	err := c.BindJSON(&authUser)
+	if err != nil {
+		c.IndentedJSON(http.StatusInternalServerError, gin.H{"message": "Error binding auth"})
+		return
+	}
+
+	user, err := GetUserByUsername(authUser.Username)
+	if err != nil {
+		c.IndentedJSON(http.StatusInternalServerError, gin.H{"message": "Error at authentication: "+err.Error()})
+		return 
+	}
+
+	if VerifyPassword(authUser.Password, user.Password) {
+		token, err := middlewares.CreateToken(user.Username)
+		if err != nil {
+			c.IndentedJSON(http.StatusInternalServerError, gin.H{"message": "Error creating token"})
+			return 
+		}
+		c.IndentedJSON(http.StatusAccepted, gin.H{"token": token})
+		return 
+	} else {
+		c.IndentedJSON(http.StatusUnauthorized, gin.H{"message": "Unauthorized"})
+		return 
+	}
 }

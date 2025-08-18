@@ -2,15 +2,15 @@ package user
 
 import (
 	"errors"
-	"iter"
-	"maps"
 	"slices"
 	"strings"
 	"time"
-
 	"example.com/vinyl/database"
 	"example.com/vinyl/role"
+	"example.com/vinyl/utils"
+	"golang.org/x/crypto/bcrypt"
 )
+
 
 func GetUsers(params map[string]string) ([]User, error) {
 	db := database.GetDB()
@@ -84,17 +84,24 @@ func GetUsers(params map[string]string) ([]User, error) {
 func PostUser(user User) (int64, error) {
 	db := database.GetDB()
 
-	if strings.Contains(user.Username, " ") {
-		return 0, errors.New("the username can't contain space")
+	_, err := validateUser(user)
+	if err != nil {
+		return 0, err
 	}
-	user.Created_at = time.Now()
-	user.Updated_at = time.Now()
 	
+	user.Created_at  	= time.Now()
+	user.Updated_at  	= time.Now()
+	passwordHash, err  := HashPassword(user.Password)
+	if err != nil {
+		return 0, err
+	}
+	user.Password = passwordHash
+
 	sql := `
-		INSERT INTO user (name, username, email, role, created_at, updated_at) 
+		INSERT INTO user (name, username, email, password, role, created_at, updated_at) 
 		VALUES (?, ?, ?, ?, ?, ?)`
 
-	result, err := db.Exec(sql, user.Name, user.Username, user.Email, user.Role, user.Created_at, user.Updated_at)
+	result, err := db.Exec(sql, user.Name, user.Username, user.Email, user.Password, user.Role, user.Created_at, user.Updated_at)
 	if err != nil {
 		return 0, err
 	}
@@ -120,24 +127,26 @@ func DeleteUser(id int64) (int64, error) {
 func EditUser(user User) (bool, error) {
 	db := database.GetDB()
 
-	rolesMap, err := role.GetRolesAsMap()
+	user.Updated_at = time.Now()
+
+	if user.Password != "" {
+		passwordHash, err := HashPassword(user.Password)
+		if err != nil {
+			return false, err
+		}
+		user.Password = passwordHash
+	}
+
+	_, err := validateUser(user)
 	if err != nil {
 		return false, err
 	}
 
-	rolesIds 	:= iterToSlice(maps.Keys(rolesMap))
-	// rolesNames 	:= iterToSlice(maps.Values(rolesMap))
-	rolesString := strings.Join(rolesIds, ", ")
-	found 		:= slices.Contains(rolesIds, user.Role)
-	if !found {
-		return false, errors.New("the user role must be one of those: ["+rolesString+"]")
-	}
-
 	sql := `
 		UPDATE user  
-		SET name = ?, username = ?, email = ?, role = ?, updated_at = ?
+		SET name = ?, username = ?, email = ?, password = ?, role = ?, updated_at = ?
 		WHERE id = ?`
-	_, err = db.Exec(sql, user.Name, user.Username, user.Email, user.Role, user.Updated_at, user.ID)
+	_, err = db.Exec(sql, user.Name, user.Username, user.Email, user.Password, user.Role, user.Updated_at, user.ID)
 	if err != nil {
 		return false, err
 	}
@@ -221,10 +230,64 @@ func GetUserById(id string) (User, error) {
 	return user, nil
 }
 
-func iterToSlice(iter iter.Seq[string]) ([]string) {
-	slice := []string{}
-	for value := range iter {
-		slice = append(slice, value)
+
+func GetUserByUsername(username string) (User, error) {
+	db := database.GetDB()
+
+	var user User 
+
+	sql := `
+		SELECT 
+			id, username, password
+		FROM user
+		WHERE user.username = ?
+		`
+	row := db.QueryRow(sql, username)
+	
+	err := row.Scan(&user.ID, &user.Username, &user.Password)
+	if err != nil {
+		return user, errors.New("User not found")
 	}
-	return slice
+
+	return user, nil
+}
+
+func HashPassword(password string) (string, error) {
+    bytes, err := bcrypt.GenerateFromPassword([]byte(password), 14)
+    return string(bytes), err
+}
+
+func VerifyPassword(password string, hash string) bool {
+    err := bcrypt.CompareHashAndPassword([]byte(hash), []byte(password))
+    return err == nil
+}
+
+
+func verifyRole(roleString string) (bool, error) {
+	rolesMap, err := role.GetRolesAsMap()
+	if err != nil {
+		return false, err
+	}
+	rolesKeys, _ := utils.GetKeysAndValues(rolesMap)
+	found 	     := slices.Contains(rolesKeys, roleString)
+	if !found {
+		roles 		:= utils.MapToSlice(rolesMap)
+		rolesString := strings.Join(roles, ", ")
+		return false, errors.New("the user role must be one of those: ["+rolesString+"]")
+	}
+
+	return true, nil
+}
+
+func validateUser(user User) (bool, error) {
+	_, err := verifyRole(user.Role)
+	if err != nil {
+		return false, err
+	}
+
+	if strings.Contains(user.Username, " ") {
+		return false, errors.New("the username can't contain space")
+	}
+
+	return true, nil
 }
