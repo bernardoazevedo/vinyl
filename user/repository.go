@@ -154,51 +154,36 @@ func EditUser(user User) (bool, error) {
 	return true, nil
 }
 
-func GetAdmins() ([]ApiUser, error) {
+func GetAdmins() ([]User, error) {
 	db := database.GetDB()
 
-	var apiUsers []ApiUser
+	var users []User
 
 	sql := `
 		SELECT 
-			u.username, ak.api_key
+			u.id, u.name, u.username, u.email, r.name, u.created_at, u.updated_at
 		FROM user u
-		INNER JOIN api_keys ak ON u.id = ak.user
+		INNER JOIN role r ON r.id = u.role 
 		WHERE u.role = 1
 		`
 	rows, err := db.Query(sql)
 	if err != nil {
-		return apiUsers, err
+		return users, err
 	}
 	defer rows.Close()
 
 	for rows.Next() {
-		var apiUser ApiUser
-		if err := rows.Scan(&apiUser.Username, &apiUser.ApiKey); err != nil {
-			return apiUsers, err
+		var user User
+		if err := rows.Scan(&user.ID, &user.Name, &user.Username, &user.Email, &user.Name, &user.Created_at, &user.Updated_at); err != nil {
+			return users, err
 		}
-		apiUsers = append(apiUsers, apiUser)
+		users = append(users, user)
 	}
 	if err := rows.Err(); err != nil {
-		return apiUsers, err
+		return users, err
 	}
 
-	return apiUsers, nil
-}
-
-func GetAdminsAsMap() (map[string]string, error) {
-	adminsMap := make(map[string]string)
-
-	admins, err := GetAdmins()
-	if err != nil {
-		return adminsMap, err
-	}
-
-	for _, admin := range admins {
-		adminsMap[admin.Username] = admin.ApiKey
-	}
-
-	return adminsMap, nil
+	return users, nil
 }
 
 func GetUserById(id string) (User, error) {
