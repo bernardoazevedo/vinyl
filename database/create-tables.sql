@@ -47,28 +47,6 @@ ALTER TABLE user
 -- ------------------------------------ User ------------------------------------
 
 
--- ------------------------------------ API Keys ------------------------------------
-DROP TABLE IF EXISTS api_keys;
-CREATE TABLE api_keys (
-	id 	 	  	int(11) 	  AUTO_INCREMENT NOT NULL,
-	user   	  	int(11) 	  				 NOT NULL,
-	api_key   	varchar(255) 				 NOT NULL,
-	created_at	datetime 	  				 NOT NULL DEFAULT CURRENT_TIMESTAMP,
-	updated_at	datetime 	  				 NOT NULL DEFAULT CURRENT_TIMESTAMP,
-	expires_at	datetime 	  				 NOT NULL,
-	PRIMARY KEY(id)
-);
-ALTER TABLE api_keys
-	ADD KEY fk_apiKeys_user (user),
-	ADD CONSTRAINT fk_apiKeys_user FOREIGN KEY (user) REFERENCES api_keys (id) ON UPDATE CASCADE;
-
-INSERT INTO api_keys
-	(user, api_key, created_at, updated_at, expires_at)
-VALUES
-	(1, 'fb006703-643b-4238-b2aa-29f2795ec666', NOW(), NOW(), NOW());
--- ------------------------------------ API Keys ------------------------------------
-
-
 -- ------------------------------------ Artist ------------------------------------
 DROP TABLE IF EXISTS artist;
 CREATE TABLE artist (

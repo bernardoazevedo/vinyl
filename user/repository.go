@@ -99,7 +99,7 @@ func PostUser(user User) (int64, error) {
 
 	sql := `
 		INSERT INTO user (name, username, email, password, role, created_at, updated_at) 
-		VALUES (?, ?, ?, ?, ?, ?)`
+		VALUES (?, ?, ?, ?, ?, ?, ?)`
 
 	result, err := db.Exec(sql, user.Name, user.Username, user.Email, user.Password, user.Role, user.Created_at, user.Updated_at)
 	if err != nil {

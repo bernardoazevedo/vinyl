@@ -2,6 +2,20 @@ package role
 
 import "example.com/vinyl/database"
 
+func PostRole(role Role) (int64, error) {
+	db := database.GetDB()
+
+	sql := `
+		INSERT INTO role (name, created_at, updated_at)
+	 	VALUES
+	 		(?, NOW(), NOW())`
+	result, err := db.Exec(sql, role.Name)
+	if err != nil {
+		return 0, err
+	}
+	return result.LastInsertId()
+}
+
 func GetRoles(params map[string]string) ([]Role, error) {
 	db := database.GetDB()
 	

@@ -2,7 +2,6 @@ package main
 
 import (
 	"log"
-
 	"example.com/vinyl/album"
 	"example.com/vinyl/artist"
 	"example.com/vinyl/database"
