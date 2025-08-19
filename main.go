@@ -4,7 +4,6 @@ import (
 	"log"
 
 	"example.com/vinyl/album"
-	"example.com/vinyl/apikey"
 	"example.com/vinyl/artist"
 	"example.com/vinyl/database"
 	"example.com/vinyl/help"
@@ -59,12 +58,6 @@ func loadRoutes(router *gin.Engine) {
     authorized.POST(  "/users", 	user.HttpPostUser)
     authorized.DELETE("/users/:id", user.HttpDeleteUser)
 	authorized.PATCH( "/users", 	user.HttpEditUser)
-
-	authorized.GET(   "/apiKeys", 	  		  apikey.HttpGetApiKeys)
-    authorized.POST(  "/apiKeys", 	  		  apikey.HttpPostApiKey)
-    authorized.DELETE("/apiKeys/:id", 		  apikey.HttpDeleteApiKey)
-	authorized.PATCH( "/apiKeys/:id", 		  apikey.HttpEditApiKey)
-	authorized.GET(   "/apiKeys/new/:userId", apikey.HttpNewApiKey)
 
 	authorized.GET(   "/roles", role.HttpGetRoles)
 
