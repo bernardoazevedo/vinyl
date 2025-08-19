@@ -4,11 +4,11 @@ import (
 	"log"
 	"os"
 
-	"example.com/vinyl/album"
-	"example.com/vinyl/artist"
-	"example.com/vinyl/database"
-	"example.com/vinyl/role"
-	"example.com/vinyl/user"
+	"example.com/vinyl/internal/album"
+	"example.com/vinyl/internal/artist"
+	"example.com/vinyl/internal/database"
+	"example.com/vinyl/internal/role"
+	"example.com/vinyl/internal/user"
 	"github.com/joho/godotenv"
 )
 
@@ -134,18 +134,18 @@ func seedDatabase() error {
 
 	users := []user.User{
 		{
-			Name: 	  "Bernardo Azevedo",
+			Name:     "Bernardo Azevedo",
 			Username: "bernardo",
-			Email: 	  "admin@admin.com",
+			Email:    "admin@admin.com",
 			Password: "123bernardo",
-			Role: 	  "1",
+			Role:     "1",
 		},
 		{
-			Name: 	  "User",
+			Name:     "User",
 			Username: "user",
-			Email: 	  "user@user.com",
+			Email:    "user@user.com",
 			Password: "user",
-			Role: 	  "2",
+			Role:     "2",
 		},
 	}
 	for _, eachUser := range users {
@@ -154,7 +154,6 @@ func seedDatabase() error {
 			return err
 		}
 	}
-	
 
 	artists := []artist.Artist{
 		{Name: "Leonardo"},
@@ -167,7 +166,6 @@ func seedDatabase() error {
 			return err
 		}
 	}
-
 
 	albums := []album.Album{
 		{

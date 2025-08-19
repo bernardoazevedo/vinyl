@@ -1,13 +1,11 @@
 package album
 
-import (
-	"example.com/vinyl/database"
-)
+import "example.com/vinyl/internal/database"
 
 func GetAlbums(params map[string]string) ([]AlbumFormatted, error) {
 	db := database.GetDB()
-	var albums 		[]AlbumFormatted
-	var arrayParams []any 
+	var albums []AlbumFormatted
+	var arrayParams []any
 
 	where := "WHERE "
 	if params["id"] != "" {
@@ -34,7 +32,7 @@ func GetAlbums(params map[string]string) ([]AlbumFormatted, error) {
 		}
 		where += "album.price = ? "
 		arrayParams = append(arrayParams, params["price"])
-	} 
+	}
 	if len(arrayParams) == 0 {
 		where = ""
 	}
@@ -44,7 +42,7 @@ func GetAlbums(params map[string]string) ([]AlbumFormatted, error) {
 			album.id, album.title, artist.name, album.price 
 		FROM album
 		INNER JOIN artist ON artist.ID = album.artist
-		`+where
+		` + where
 	rows, err := db.Query(sql, arrayParams...)
 	if err != nil {
 		return albums, err
@@ -67,7 +65,7 @@ func GetAlbums(params map[string]string) ([]AlbumFormatted, error) {
 
 func PostAlbum(album Album) (int64, error) {
 	db := database.GetDB()
-	
+
 	sql := `
 		INSERT INTO album (title, artist, price) 
 		VALUES (?, ?, ?)`

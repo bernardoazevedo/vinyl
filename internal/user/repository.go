@@ -5,18 +5,18 @@ import (
 	"slices"
 	"strings"
 	"time"
-	"example.com/vinyl/database"
-	"example.com/vinyl/role"
-	"example.com/vinyl/utils"
+
+	"example.com/vinyl/internal/database"
+	"example.com/vinyl/internal/role"
+	"example.com/vinyl/internal/utils"
 	"golang.org/x/crypto/bcrypt"
 )
 
-
 func GetUsers(params map[string]string) ([]User, error) {
 	db := database.GetDB()
-	
-	var users		[]User
-	var arrayParams []any 
+
+	var users []User
+	var arrayParams []any
 
 	where := "WHERE "
 	if params["id"] != "" {
@@ -60,7 +60,7 @@ func GetUsers(params map[string]string) ([]User, error) {
 			u.id, u.name, u.username, u.email, r.name, u.created_at, u.updated_at
 		FROM user u
 		INNER JOIN role r ON r.id = u.role 
-		`+where
+		` + where
 	rows, err := db.Query(sql, arrayParams...)
 	if err != nil {
 		return users, err
@@ -88,10 +88,10 @@ func PostUser(user User) (int64, error) {
 	if err != nil {
 		return 0, err
 	}
-	
-	user.Created_at  	= time.Now()
-	user.Updated_at  	= time.Now()
-	passwordHash, err  := HashPassword(user.Password)
+
+	user.Created_at = time.Now()
+	user.Updated_at = time.Now()
+	passwordHash, err := HashPassword(user.Password)
 	if err != nil {
 		return 0, err
 	}
@@ -189,7 +189,7 @@ func GetAdmins() ([]User, error) {
 func GetUserById(id string) (User, error) {
 	db := database.GetDB()
 
-	var user User 
+	var user User
 
 	sql := `
 		SELECT 
@@ -215,11 +215,10 @@ func GetUserById(id string) (User, error) {
 	return user, nil
 }
 
-
 func GetUserByUsername(username string) (User, error) {
 	db := database.GetDB()
 
-	var user User 
+	var user User
 
 	sql := `
 		SELECT 
@@ -228,7 +227,7 @@ func GetUserByUsername(username string) (User, error) {
 		WHERE user.username = ?
 		`
 	row := db.QueryRow(sql, username)
-	
+
 	err := row.Scan(&user.ID, &user.Username, &user.Password)
 	if err != nil {
 		return user, errors.New("User not found")
@@ -238,15 +237,14 @@ func GetUserByUsername(username string) (User, error) {
 }
 
 func HashPassword(password string) (string, error) {
-    bytes, err := bcrypt.GenerateFromPassword([]byte(password), 14)
-    return string(bytes), err
+	bytes, err := bcrypt.GenerateFromPassword([]byte(password), 14)
+	return string(bytes), err
 }
 
 func VerifyPassword(password string, hash string) bool {
-    err := bcrypt.CompareHashAndPassword([]byte(hash), []byte(password))
-    return err == nil
+	err := bcrypt.CompareHashAndPassword([]byte(hash), []byte(password))
+	return err == nil
 }
-
 
 func verifyRole(roleString string) (bool, error) {
 	rolesMap, err := role.GetRolesAsMap()
@@ -254,11 +252,11 @@ func verifyRole(roleString string) (bool, error) {
 		return false, err
 	}
 	rolesKeys, _ := utils.GetKeysAndValues(rolesMap)
-	found 	     := slices.Contains(rolesKeys, roleString)
+	found := slices.Contains(rolesKeys, roleString)
 	if !found {
-		roles 		:= utils.MapToSlice(rolesMap)
+		roles := utils.MapToSlice(rolesMap)
 		rolesString := strings.Join(roles, ", ")
-		return false, errors.New("the user role must be one of those: ["+rolesString+"]")
+		return false, errors.New("the user role must be one of those: [" + rolesString + "]")
 	}
 
 	return true, nil

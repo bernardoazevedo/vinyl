@@ -1,14 +1,12 @@
 package artist
 
-import (
-	"example.com/vinyl/database"
-)
+import "example.com/vinyl/internal/database"
 
 func GetArtists(params map[string]string) ([]Artist, error) {
 	db := database.GetDB()
-	
-	var artists		[]Artist
-	var arrayParams []any 
+
+	var artists []Artist
+	var arrayParams []any
 
 	where := "WHERE "
 	if params["id"] != "" {
@@ -30,7 +28,7 @@ func GetArtists(params map[string]string) ([]Artist, error) {
 		SELECT 
 			id, name
 		FROM artist
-		`+where
+		` + where
 	rows, err := db.Query(sql, arrayParams...)
 	if err != nil {
 		return artists, err

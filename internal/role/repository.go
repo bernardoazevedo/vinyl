@@ -1,6 +1,6 @@
 package role
 
-import "example.com/vinyl/database"
+import "example.com/vinyl/internal/database"
 
 func PostRole(role Role) (int64, error) {
 	db := database.GetDB()
@@ -18,9 +18,9 @@ func PostRole(role Role) (int64, error) {
 
 func GetRoles(params map[string]string) ([]Role, error) {
 	db := database.GetDB()
-	
-	var roles		[]Role
-	var arrayParams []any 
+
+	var roles []Role
+	var arrayParams []any
 
 	where := "WHERE "
 	if params["id"] != "" {
@@ -42,7 +42,7 @@ func GetRoles(params map[string]string) ([]Role, error) {
 		SELECT 
 			id, name, created_at, updated_at
 		FROM role
-		`+where
+		` + where
 	rows, err := db.Query(sql, arrayParams...)
 	if err != nil {
 		return roles, err
