@@ -1,0 +1,7 @@
+services:
+  go:
+    build: .
+    ports:
+    - "1234:1234"
+    volumes:
+    - .:/var/www/html/go/vinyl
