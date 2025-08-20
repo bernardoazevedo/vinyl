@@ -21,7 +21,7 @@ func main() {
 		log.Fatal("Error loading .env file")
 	}
 
-	err = database.Connect()
+	err = database.Start()
 	if err != nil {
 		log.Fatal("Error connecting to database")
 	}
@@ -133,20 +133,10 @@ func seedDatabase() error {
 	}
 
 	users := []user.User{
-		{
-			Name:     "Bernardo Azevedo",
-			Username: "bernardo",
-			Email:    "admin@admin.com",
-			Password: "123bernardo",
-			Role:     "1",
-		},
-		{
-			Name:     "User",
-			Username: "user",
-			Email:    "user@user.com",
-			Password: "user",
-			Role:     "2",
-		},
+		{Name:"Bernardo Azevedo", Username:"bernardo", Email:"bernardo@bernardo.com", Password:"bernardo", Role:"1",},
+		{Name:"User", Username:"user", Email:"user@user.com", Password:"user", Role:"2",},
+		{Name:"Test", Username:"test", Email:"test@test.com", Password:"test", Role:"2",},
+		{Name:"Admin", Username:"admin", Email:"admin@admin.com", Password:"admin", Role:"2",},
 	}
 	for _, eachUser := range users {
 		_, err := user.PostUser(eachUser)
@@ -168,21 +158,9 @@ func seedDatabase() error {
 	}
 
 	albums := []album.Album{
-		{
-			Title:  "Leonardo",
-			Artist: 1,
-			Price:  56.99,
-		},
-		{
-			Title:  "As Melhores 2000",
-			Artist: 2,
-			Price:  63.99,
-		},
-		{
-			Title:  "O Tempo Passa Devagar",
-			Artist: 3,
-			Price:  17.99,
-		},
+		{Title:"Leonardo", Artist:1, Price:56.99,},
+		{Title:"As Melhores 2000", Artist:2, Price:63.99,},
+		{Title:"O Tempo Passa Devagar", Artist:3, Price:17.99,},
 	}
 	for _, eachAlbum := range albums {
 		_, err := album.PostAlbum(eachAlbum)
@@ -192,18 +170,9 @@ func seedDatabase() error {
 	}
 
 	// musics := []music.Music{
-	// 	{
-	// 		Title:  "É Por Você Que Canto",
-	// 		Artist: 1,
-	// 	},
-	// 	{
-	// 		Title:  "Rap da Princesa",
-	// 		Artist: 2,
-	// 	},
-	// 	{
-	// 		Title:  "Hoje à Noite",
-	// 		Artist: 3,
-	// 	},
+	// 	{Title:"É Por Você Que Canto", Artist:1,},
+	// 	{Title:"Rap da Princesa", Artist:2,},
+	// 	{Title:"Hoje à Noite", Artist:3,},
 	// }
 	// for _, eachMusic := range musics {
 	// 	_, err := music.PostMusic(eachMusic)

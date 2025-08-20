@@ -9,7 +9,7 @@ import (
 
 var DB *sql.DB
 
-func Connect() (error) {
+func Connect() (*sql.DB, error) {
 	config 	     := mysql.NewConfig()
 	config.User   = os.Getenv("DB_USER")
 	config.Passwd = os.Getenv("DB_PASS")
@@ -20,13 +20,29 @@ func Connect() (error) {
 	database, err := sql.Open("mysql", config.FormatDSN()+"?parseTime=true")
 	if err != nil {
 		log.Fatal(err)
+		return nil, err
+	}
+	return database, nil
+}
+
+func Start() (error) {
+	var err error
+	
+	DB, err = Connect()
+	if err != nil {
 		return err
 	}
-
-	DB = database
 	return nil
-}
+}	
 
 func GetDB() (*sql.DB) {
 	return DB
+}
+
+func StartNew() (*sql.DB, error) {
+	database, err := Connect()
+	if err != nil {
+		return nil, err
+	}
+	return database, nil
 }
