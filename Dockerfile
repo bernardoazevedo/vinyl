@@ -1,13 +1,10 @@
 FROM golang:1.24.5
 
-WORKDIR /usr/src/app
+RUN go install github.com/air-verse/air@latest
+
+WORKDIR /app
 
 COPY go.mod go.sum ./
+RUN go mod download
 
-RUN go mod download && go mod verify
-
-COPY . .
-
-RUN go build -o server
-
-CMD [ "./server" ]
+ENTRYPOINT ["air"]

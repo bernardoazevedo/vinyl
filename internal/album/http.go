@@ -3,12 +3,13 @@ package album
 import (
 	"net/http"
 	"strconv"
+
 	"github.com/gin-gonic/gin"
 )
 
 func HttpGetAlbums(c *gin.Context) {
 	params := map[string]string{
-		"id": 	  c.Query("id"),
+		"id":     c.Query("id"),
 		"artist": c.Query("artist"),
 		"title":  c.Query("title"),
 		"price":  c.Query("price"),
@@ -16,7 +17,7 @@ func HttpGetAlbums(c *gin.Context) {
 
 	albums, err := GetAlbums(params)
 	if err != nil {
-		c.IndentedJSON(http.StatusInternalServerError, gin.H{"message": "Error searching albums: "+err.Error()})
+		c.IndentedJSON(http.StatusInternalServerError, gin.H{"message": "Error searching albums: " + err.Error()})
 		return
 	}
 
@@ -27,7 +28,7 @@ func HttpPostAlbum(c *gin.Context) {
 	var a Album
 
 	if err := c.BindJSON(&a); err != nil {
-		c.IndentedJSON(http.StatusInternalServerError, gin.H{"message": "Error binding album: "+err.Error()})
+		c.IndentedJSON(http.StatusInternalServerError, gin.H{"message": "Error binding album: " + err.Error()})
 		return
 	}
 
@@ -38,12 +39,12 @@ func HttpPostAlbum(c *gin.Context) {
 	}
 
 	insertedId := strconv.FormatInt(id, 10)
-    c.IndentedJSON(http.StatusCreated, gin.H{"message": "id: "+insertedId})
+	c.IndentedJSON(http.StatusCreated, gin.H{"message": "id: " + insertedId})
 }
 
 func HttpDeleteAlbum(c *gin.Context) {
 	stringId := c.Param("id")
-	id, err  := strconv.ParseInt(stringId, 10, 64)
+	id, err := strconv.ParseInt(stringId, 10, 64)
 	if err != nil {
 		c.IndentedJSON(http.StatusInternalServerError, gin.H{"message": "Error parsing id"})
 		return
@@ -55,7 +56,7 @@ func HttpDeleteAlbum(c *gin.Context) {
 	}
 
 	stringRowsAffected := strconv.FormatInt(rowsAffected, 10)
-    c.IndentedJSON(http.StatusOK, gin.H{"message": "Rows affected: "+stringRowsAffected})
+	c.IndentedJSON(http.StatusOK, gin.H{"message": "Rows affected: " + stringRowsAffected})
 }
 
 func HttpEditAlbum(c *gin.Context) {
@@ -66,12 +67,12 @@ func HttpEditAlbum(c *gin.Context) {
 		c.IndentedJSON(http.StatusInternalServerError, gin.H{"message": "Error binding album"})
 		return
 	}
-	
+
 	result, err := EditAlbum(album)
 	if err != nil {
-		c.IndentedJSON(http.StatusInternalServerError, gin.H{"message": "Error updating album: "+err.Error()})
+		c.IndentedJSON(http.StatusInternalServerError, gin.H{"message": "Error updating album: " + err.Error()})
 		return
 	}
 
-    c.IndentedJSON(http.StatusOK, gin.H{"message": result})
+	c.IndentedJSON(http.StatusOK, gin.H{"message": result})
 }

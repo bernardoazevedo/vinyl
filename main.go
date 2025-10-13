@@ -10,6 +10,7 @@ import (
 	"example.com/vinyl/internal/middlewares"
 	"example.com/vinyl/internal/role"
 	"example.com/vinyl/internal/user"
+	"example.com/vinyl/internal/all"
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 )
@@ -23,7 +24,7 @@ func main() {
 		log.Fatal("Error loading .env file")
 	}
 
-	err = database.Connect()
+	err = database.Start()
 	if err != nil {
 		log.Fatal("Error connecting to database")
 	}
@@ -32,7 +33,7 @@ func main() {
 
 	loadRoutes(router)
 
-	router.Run("localhost:1234")
+	router.Run(":1234")
 }
 
 func loadRoutes(router *gin.Engine) {
@@ -58,6 +59,7 @@ func loadRoutes(router *gin.Engine) {
 	authorized.DELETE("/users/:id", user.HttpDeleteUser)
 	authorized.PATCH("/users", user.HttpEditUser)
 
-	authorized.GET("/roles", role.HttpGetRoles)
+	authorized.GET("/all", all.HttpGetAll)
 
+	authorized.GET("/roles", role.HttpGetRoles)
 }
