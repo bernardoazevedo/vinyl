@@ -4,13 +4,14 @@ import (
 	"log"
 
 	"example.com/vinyl/internal/album"
+	"example.com/vinyl/internal/all"
 	"example.com/vinyl/internal/artist"
 	"example.com/vinyl/internal/database"
 	"example.com/vinyl/internal/help"
+	"example.com/vinyl/internal/key"
 	"example.com/vinyl/internal/middlewares"
 	"example.com/vinyl/internal/role"
 	"example.com/vinyl/internal/user"
-	"example.com/vinyl/internal/all"
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 )
@@ -62,4 +63,6 @@ func loadRoutes(router *gin.Engine) {
 	authorized.GET("/all", all.HttpGetAll)
 
 	authorized.GET("/roles", role.HttpGetRoles)
+
+	authorized.DELETE("/key", key.HttpDelete)
 }

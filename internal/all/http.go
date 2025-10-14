@@ -1,36 +1,21 @@
 package all
 
 import (
-	"encoding/json"
-	"io"
 	"log"
 	"net/http"
 	"sync"
 	"time"
 
 	"example.com/vinyl/internal/album"
+	"example.com/vinyl/internal/game"
 	"example.com/vinyl/internal/role"
 	"example.com/vinyl/internal/user"
 	"github.com/gin-gonic/gin"
 )
 
-type Game struct {
-	ID 	  	  			 int    `json:"id"`
-	Title 	  			 string `json:"title"`
-	Thumbnail 			 string `json:"thumbnail"`
-	ShortDescription 	 string `json:"short_description"`
-	GameUrl     	 	 string `json:"game_url"`
-	Genre       	 	 string `json:"genre"`
-	Platform    	 	 string `json:"platform"`
-	Publisher   	 	 string `json:"publisher"`
-	Developer   	 	 string `json:"developer"`
-	ReleaseDate 	 	 string `json:"release_date"`
-	FreeToGameProfileUrl string `json:"freetogame_profile_url"`
-}
-
 func HttpGetAll(c *gin.Context) {
-	getAsync(c)
 	getSync(c)
+	getAsync(c)
 }
 
 func getAsync(c *gin.Context) {
@@ -38,12 +23,12 @@ func getAsync(c *gin.Context) {
 
 	var wg sync.WaitGroup
 
-	usersCh  := make(chan []user.User)
+	usersCh := make(chan []user.User)
 	albumsCh := make(chan []album.AlbumFormatted)
-	rolesCh  := make(chan []role.Role)
-	gamesCh  := make(chan []Game)
-	gamesCh1 := make(chan []Game)
-	gamesCh2 := make(chan []Game)
+	rolesCh := make(chan []role.Role)
+	gamesCh := make(chan []game.Game)
+	gamesCh1 := make(chan []game.Game)
+	gamesCh2 := make(chan []game.Game)
 
 	wg.Add(1)
 	go func() {
@@ -82,7 +67,7 @@ func getAsync(c *gin.Context) {
 	go func() {
 		defer wg.Done()
 
-		games, err := getGames()
+		games, err := game.GetGames()
 		if err != nil {
 			gamesCh <- nil
 		}
@@ -93,7 +78,7 @@ func getAsync(c *gin.Context) {
 	go func() {
 		defer wg.Done()
 
-		games, err := getGames()
+		games, err := game.GetGames()
 		if err != nil {
 			gamesCh1 <- nil
 		}
@@ -104,7 +89,7 @@ func getAsync(c *gin.Context) {
 	go func() {
 		defer wg.Done()
 
-		games, err := getGames()
+		games, err := game.GetGames()
 		if err != nil {
 			gamesCh2 <- nil
 		}
@@ -112,10 +97,10 @@ func getAsync(c *gin.Context) {
 		gamesCh2 <- games
 	}()
 
-	users  := <-usersCh
+	users := <-usersCh
 	albums := <-albumsCh
-	roles  := <-rolesCh
-	games  := <-gamesCh
+	roles := <-rolesCh
+	games := <-gamesCh
 	games1 := <-gamesCh1
 	games2 := <-gamesCh2
 	wg.Wait()
@@ -149,19 +134,18 @@ func getSync(c *gin.Context) {
 		albums = nil
 	}
 
-	games, err := getGames()
+	games, err := game.GetGames()
 	if err != nil {
 		games = nil
 	}
-	games1, err := getGames()
+	games1, err := game.GetGames()
 	if err != nil {
 		games1 = nil
 	}
-	games2, err := getGames()
+	games2, err := game.GetGames()
 	if err != nil {
 		games2 = nil
 	}
-
 
 	c.IndentedJSON(http.StatusOK, gin.H{
 		"Amethod": "sync",
@@ -180,25 +164,4 @@ func track(msg string) (string, time.Time) {
 
 func duration(msg string, start time.Time) {
 	log.Printf("%v: %v\n", msg, time.Since(start))
-}
-
-func getGames() ([]Game, error) {
-	var games []Game
-
-	resp, err := http.Get("https://www.freetogame.com/api/games")
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, err
-	}
-
-	err = json.Unmarshal(body, &games)
-	if err != nil {
-		return nil, err
-	}
-	return games, nil
 }
