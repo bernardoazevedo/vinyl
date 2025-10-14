@@ -50,7 +50,7 @@ func GetGames() ([]Game, error) {
 			Key: "games",
 			Value: string(body),
 		}
-		err = cache.Set(item, time.Minute / 4)
+		err = cache.Set(item, time.Minute)
 		if err != nil {
 			return nil, err
 		}
