@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"log"
 	"os"
+
 	"github.com/go-sql-driver/mysql"
 )
 
@@ -22,6 +23,12 @@ func Connect() (*sql.DB, error) {
 		log.Fatal(err)
 		return nil, err
 	}
+
+	err = database.Ping()
+	if err != nil {
+		return nil, err
+	}
+
 	return database, nil
 }
 

@@ -22,12 +22,12 @@ func main() {
 
 	err := godotenv.Load()
 	if err != nil {
-		log.Fatal("Error loading .env file")
+		panic("Error loading .env file")
 	}
 
 	err = database.Start()
 	if err != nil {
-		log.Fatal("Error connecting to database")
+		panic("Error connecting to database")
 	}
 
 	router := gin.Default()
